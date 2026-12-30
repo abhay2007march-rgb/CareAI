@@ -30,7 +30,7 @@ import {
   IconClose
 } from "./icons";
 
-const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const API = import.meta.env.DEV ? "" : (import.meta.env.VITE_API_URL || "http://127.0.0.1:8000");
 
 const DEFAULT_WELCOME = {
   role: "assistant",
