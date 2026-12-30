@@ -1,3 +1,4 @@
+
 import os
 import re
 
@@ -49,7 +50,7 @@ def set_auth_cookie(response: Response, user_id: str):
         value=token,
         httponly=True,
         secure=COOKIE_SECURE,
-        samesite="lax",
+        samesite="none",
         max_age=1800,
         path="/",
     )
@@ -77,7 +78,7 @@ def register(payload: AuthRequest, response: Response):
 
 @router.post("/login")
 def login(payload: AuthRequest, response: Response):
-    user = get_user_by_email(payload.email)
+    user = get_user_by_email(payload.email.strip().lower())
 
     if not user or not verify_password(payload.password, user["password_hash"]):
         raise HTTPException(status_code=401, detail="Invalid email or password.")
@@ -94,7 +95,7 @@ def logout(response: Response):
         path="/",
         httponly=True,
         secure=COOKIE_SECURE,
-        samesite="lax",
+        samesite="none",
     )
     return {"message": "Logged out successfully."}
 
