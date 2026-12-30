@@ -1,13 +1,10 @@
-
 from pathlib import Path
+
 from pypdf import PdfReader
-from app.config import DATA_DIR
 
-UPLOAD_DIR = DATA_DIR / "uploads"
-UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
-# Lightweight in-memory document index
-DOCUMENT_CHUNKS = []
+# Separate in-memory document index for each authenticated user.
+DOCUMENT_CHUNKS: dict[str, list[dict]] = {}
 
 
 def split_text(text: str, chunk_size: int = 900, overlap: int = 150):
@@ -31,7 +28,10 @@ def split_text(text: str, chunk_size: int = 900, overlap: int = 150):
     return chunks
 
 
-def index_pdf(path: Path, display_name: str):
+def index_pdf(path: Path, display_name: str, user_id: str):
+    if not user_id:
+        raise ValueError("An authenticated user is required.")
+
     reader = PdfReader(str(path))
     new_chunks = []
 
@@ -50,19 +50,24 @@ def index_pdf(path: Path, display_name: str):
             "No selectable text found. Scanned PDFs are not supported."
         )
 
-    DOCUMENT_CHUNKS.extend(new_chunks)
+    DOCUMENT_CHUNKS.setdefault(user_id, []).extend(new_chunks)
 
     return len(new_chunks)
 
 
-def retrieve(query: str, limit: int = 4):
-    if not DOCUMENT_CHUNKS:
+def retrieve(query: str, user_id: str, limit: int = 4):
+    if not user_id:
+        return []
+
+    user_chunks = DOCUMENT_CHUNKS.get(user_id, [])
+
+    if not user_chunks:
         return []
 
     query_words = set(query.lower().split())
     scored_chunks = []
 
-    for item in DOCUMENT_CHUNKS:
+    for item in user_chunks:
         chunk_words = set(item["text"].lower().split())
         score = len(query_words.intersection(chunk_words))
 

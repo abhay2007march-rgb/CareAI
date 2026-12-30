@@ -1,0 +1,1001 @@
+.fitness-view {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fitness-page {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: clamp(22px, 4vw, 44px);
+  display: grid;
+  gap: 22px;
+  color: var(--text-primary);
+  animation: fitness-page-enter 420ms var(--spring-default, ease-out) both;
+}
+
+.fitness-intro {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.fitness-intro h2 {
+  margin: 7px 0 7px;
+  color: var(--text-primary);
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 720;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.fitness-intro p,
+.fitness-chart-heading p,
+.fitness-hydration-card > p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.fitness-eyebrow,
+.fitness-section-kicker {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+}
+
+.fitness-welcome-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 190px;
+  overflow: hidden;
+  padding: clamp(24px, 4vw, 38px);
+  border: 1px solid color-mix(in srgb, var(--apple-blue) 17%, var(--border-hairline));
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 88% 50%, color-mix(in srgb, var(--apple-teal) 20%, transparent), transparent 34%),
+    linear-gradient(112deg, color-mix(in srgb, var(--apple-blue) 13%, var(--bg-card)), color-mix(in srgb, var(--apple-teal) 8%, var(--bg-card)) 68%, var(--bg-card));
+  box-shadow: var(--shadow-md);
+}
+
+.fitness-welcome-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 490px;
+}
+
+.fitness-welcome-kicker {
+  color: var(--apple-blue);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.fitness-welcome-copy h3 {
+  margin: 9px 0 8px;
+  color: var(--text-primary);
+  font-size: clamp(25px, 3.2vw, 36px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.fitness-welcome-copy p {
+  max-width: 400px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.fitness-welcome-art {
+  position: absolute;
+  top: 50%;
+  right: clamp(20px, 6vw, 80px);
+  width: 200px;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+}
+
+.fitness-art-orbit,
+.fitness-art-sun,
+.fitness-art-activity,
+.fitness-art-spark {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+
+.fitness-art-orbit {
+  inset: 11%;
+  border: 1px solid color-mix(in srgb, var(--apple-blue) 25%, transparent);
+  border-radius: 50%;
+  transform: rotate(-28deg) scaleY(0.55);
+}
+
+.fitness-art-orbit-one {
+  transform: rotate(-32deg) scaleY(0.55);
+}
+
+.fitness-art-orbit-two {
+  transform: rotate(32deg) scaleY(0.55);
+}
+
+.fitness-art-sun {
+  inset: 23%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--apple-teal) 75%, white), var(--apple-blue) 83%);
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--apple-blue) 30%, transparent), inset 0 1px 3px rgba(255, 255, 255, 0.5);
+}
+
+.fitness-art-activity {
+  inset: 0;
+  color: #fff;
+  filter: drop-shadow(0 2px 3px rgba(0, 35, 65, 0.18));
+}
+
+.fitness-art-spark {
+  color: var(--apple-teal);
+  font-size: 25px;
+  text-shadow: 0 2px 12px color-mix(in srgb, var(--apple-teal) 25%, transparent);
+}
+
+.fitness-art-spark-one {
+  top: 5%;
+  right: 13%;
+}
+
+.fitness-art-spark-two {
+  bottom: 12%;
+  left: 6%;
+}
+
+.fitness-date-card {
+  display: grid;
+  grid-template-columns: 40px auto minmax(115px, auto);
+  align-items: center;
+  gap: 11px;
+  min-width: 260px;
+  padding: 11px 13px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.fitness-date-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--apple-blue) 38%, var(--border-hairline));
+  box-shadow: var(--shadow-md);
+}
+
+.fitness-date-icon,
+.fitness-metric-icon,
+.fitness-workout-icon,
+.fitness-hydration-orb {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--apple-blue);
+  background: var(--apple-blue-subtle);
+}
+
+.fitness-date-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.fitness-date-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.fitness-date-copy strong {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.fitness-date-copy small {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.fitness-date-card input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 7px;
+  border: 1px solid var(--border-hairline);
+  border-radius: 9px;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  color-scheme: light dark;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.fitness-overview,
+.fitness-field,
+.fitness-card {
+  border: 1px solid var(--border-hairline);
+  border-radius: 22px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-sm);
+}
+
+.fitness-overview {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(180px, 0.8fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 30px;
+  overflow: hidden;
+  padding: clamp(22px, 3vw, 34px);
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--apple-blue) 11%, transparent), transparent 43%),
+    linear-gradient(135deg, color-mix(in srgb, var(--apple-blue) 3%, var(--bg-card)), var(--bg-card) 62%);
+}
+
+.fitness-overview::after {
+  position: absolute;
+  right: -60px;
+  bottom: -145px;
+  width: 270px;
+  height: 270px;
+  border: 1px solid color-mix(in srgb, var(--apple-blue) 10%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px color-mix(in srgb, var(--apple-blue) 3%, transparent), 0 0 0 58px color-mix(in srgb, var(--apple-blue) 2%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.fitness-overview-copy,
+.fitness-rings {
+  position: relative;
+  z-index: 1;
+}
+
+.fitness-section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.fitness-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--apple-green);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--apple-green) 14%, transparent);
+}
+
+.fitness-overview-copy h3,
+.fitness-chart-heading h3,
+.fitness-workout-heading h3,
+.fitness-hydration-card h3 {
+  margin: 9px 0 6px;
+  color: var(--text-primary);
+  font-size: clamp(18px, 2vw, 22px);
+  letter-spacing: -0.025em;
+}
+
+.fitness-overview-copy > p {
+  max-width: 255px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.fitness-overview-total {
+  display: grid;
+  gap: 1px;
+  margin-top: 25px;
+}
+
+.fitness-overview-total strong {
+  color: var(--text-primary);
+  font-size: clamp(30px, 3vw, 38px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+}
+
+.fitness-overview-total span {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.fitness-rings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(9px, 2vw, 24px);
+}
+
+.fitness-ring-item {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+
+.fitness-ring {
+  position: relative;
+  width: clamp(72px, 8vw, 94px);
+  aspect-ratio: 1;
+  margin-bottom: 4px;
+}
+
+.fitness-ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+}
+
+.fitness-ring-track,
+.fitness-ring-progress {
+  fill: none;
+  stroke-width: 8;
+}
+
+.fitness-ring-track {
+  stroke: var(--bg-hover);
+}
+
+.fitness-ring-progress {
+  stroke: var(--ring-color);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 500ms var(--spring-default, ease-out);
+}
+
+.fitness-ring-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ring-color);
+}
+
+.fitness-ring-label {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fitness-ring-item > strong {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: clamp(13px, 1.5vw, 16px);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fitness-ring-item > strong small,
+.fitness-ring-goal {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.fitness-ring-goal {
+  white-space: nowrap;
+}
+
+.fitness-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.fitness-field {
+  position: relative;
+  display: grid;
+  gap: 13px;
+  overflow: hidden;
+  padding: 17px;
+  transition: transform 200ms var(--spring-default, ease-out), box-shadow 200ms ease, border-color 200ms ease;
+}
+
+.fitness-field::before {
+  position: absolute;
+  top: -42px;
+  right: -35px;
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--metric-color) 13%, transparent), transparent 70%);
+  content: "";
+  pointer-events: none;
+}
+
+.fitness-field:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--metric-color) 32%, var(--border-hairline));
+  box-shadow: var(--shadow-md);
+}
+
+.fitness-field-blue { --metric-color: var(--apple-blue); }
+.fitness-field-orange { --metric-color: var(--apple-orange); }
+.fitness-field-teal { --metric-color: var(--apple-teal); }
+.fitness-field-indigo { --metric-color: var(--apple-indigo); }
+
+.fitness-field-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.fitness-metric-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: var(--metric-color);
+  background: color-mix(in srgb, var(--metric-color) 12%, var(--bg-card));
+}
+
+.fitness-field-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.fitness-field-value strong {
+  color: var(--text-primary);
+  font-size: clamp(24px, 2.5vw, 30px);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.fitness-field-value > span {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.fitness-input-unit {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.fitness-input-unit input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fitness-input-unit input::placeholder,
+.fitness-workout textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+.fitness-input-unit > span {
+  color: var(--text-tertiary);
+  font-size: 10px;
+}
+
+.fitness-input-unit:focus-within {
+  border-top-color: var(--metric-color);
+}
+
+.fitness-card {
+  padding: clamp(18px, 2.5vw, 25px);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.fitness-chart-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.fitness-chart-heading h3 {
+  margin-top: 6px;
+  margin-bottom: 3px;
+}
+
+.fitness-chart-heading p {
+  font-size: 12px;
+}
+
+.fitness-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-tertiary);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.fitness-chart-legend > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--apple-blue);
+}
+
+.fitness-chart-legend b {
+  margin-left: 7px;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: var(--apple-blue-subtle);
+  color: var(--apple-blue);
+  font-size: 9px;
+}
+
+.fitness-chart {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(7px, 2vw, 20px);
+  height: 220px;
+  margin-top: 24px;
+  padding: 0 4px;
+}
+
+.fitness-chart-day {
+  display: grid;
+  grid-template-rows: 17px minmax(0, 1fr) auto auto;
+  justify-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.fitness-chart-day:hover {
+  transform: translateY(-2px);
+  background: var(--bg-hover);
+}
+
+.fitness-chart-day.is-selected {
+  border-color: color-mix(in srgb, var(--apple-blue) 19%, transparent);
+  background: color-mix(in srgb, var(--apple-blue) 6%, var(--bg-card));
+}
+
+.fitness-chart-value,
+.fitness-chart-label,
+.fitness-chart-date {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fitness-chart-day.is-selected .fitness-chart-value,
+.fitness-chart-day.is-selected .fitness-chart-label {
+  color: var(--apple-blue);
+  font-weight: 700;
+}
+
+.fitness-chart-track {
+  display: flex;
+  align-items: end;
+  width: min(100%, 34px);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--bg-hover);
+}
+
+.fitness-chart-bar {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--apple-blue) 60%, white), var(--apple-blue));
+  transition: height 350ms var(--spring-default, ease-out), filter 180ms ease;
+}
+
+.fitness-chart-day.is-selected .fitness-chart-bar {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--apple-green) 35%, var(--apple-blue)), var(--apple-blue));
+}
+
+.fitness-chart-date {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+}
+
+.fitness-chart-day.is-selected .fitness-chart-date {
+  background: var(--apple-blue);
+  color: #fff;
+  font-weight: 700;
+}
+
+.fitness-lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(235px, 0.75fr);
+  align-items: stretch;
+  gap: 16px;
+}
+
+.fitness-workout {
+  display: grid;
+  align-content: start;
+  gap: 15px;
+}
+
+.fitness-workout-heading,
+.fitness-workout-title-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fitness-workout-title-wrap {
+  justify-content: start;
+}
+
+.fitness-workout-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+}
+
+.fitness-workout-heading h3 {
+  margin: 3px 0 0;
+  font-size: 18px;
+}
+
+.fitness-quick-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 11px;
+  border: 1px solid color-mix(in srgb, var(--apple-blue) 20%, var(--border-hairline));
+  border-radius: 10px;
+  background: var(--apple-blue-subtle);
+  color: var(--apple-blue);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 170ms var(--spring-default, ease-out), background 170ms ease, box-shadow 170ms ease;
+}
+
+.fitness-quick-action:hover {
+  transform: translateY(-2px);
+  background: color-mix(in srgb, var(--apple-blue) 16%, var(--bg-card));
+  box-shadow: var(--shadow-sm);
+}
+
+.fitness-quick-action:active {
+  transform: scale(0.97);
+}
+
+.fitness-workout textarea {
+  width: 100%;
+  min-height: 130px;
+  padding: 14px;
+  resize: vertical;
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg-canvas) 55%, var(--bg-card));
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.fitness-workout textarea:focus-visible,
+.fitness-date-card input:focus-visible,
+.fitness-input-unit input:focus-visible,
+.fitness-quick-action:focus-visible {
+  outline: 2px solid var(--apple-blue);
+  outline-offset: 2px;
+}
+
+.fitness-workout textarea:focus {
+  border-color: color-mix(in srgb, var(--apple-blue) 55%, var(--border-hairline));
+  box-shadow: 0 0 0 3px var(--apple-blue-subtle);
+}
+
+.fitness-journal-footnote {
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.fitness-hydration-card {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--apple-teal) 13%, transparent), transparent 55%),
+    var(--bg-card);
+}
+
+.fitness-hydration-orb {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  color: var(--apple-teal);
+  background: color-mix(in srgb, var(--apple-teal) 12%, var(--bg-card));
+}
+
+.fitness-hydration-card h3 {
+  margin-top: 6px;
+  margin-bottom: 3px;
+}
+
+.fitness-hydration-card > p {
+  max-width: 260px;
+  font-size: 12px;
+}
+
+.fitness-hydration-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 17px;
+}
+
+.fitness-hydration-total strong {
+  color: var(--text-primary);
+  font-size: 31px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+}
+
+.fitness-hydration-total span {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.fitness-water-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+@keyframes fitness-page-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 900px) {
+  .fitness-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .fitness-overview-copy > p {
+    max-width: 420px;
+  }
+
+  .fitness-overview-total {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    margin-top: 13px;
+  }
+
+  .fitness-rings {
+    max-width: 580px;
+  }
+
+  .fitness-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .fitness-page {
+    gap: 15px;
+    padding: 19px 15px 26px;
+  }
+
+  .fitness-intro {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .fitness-intro h2 {
+    font-size: 32px;
+  }
+
+  .fitness-welcome-banner {
+    min-height: 158px;
+    padding: 20px;
+    border-radius: 19px;
+  }
+
+  .fitness-welcome-copy {
+    max-width: 72%;
+  }
+
+  .fitness-welcome-copy h3 {
+    font-size: 24px;
+  }
+
+  .fitness-welcome-copy p {
+    font-size: 11px;
+  }
+
+  .fitness-welcome-art {
+    right: -32px;
+    width: 150px;
+    opacity: 0.75;
+  }
+
+  .fitness-art-activity svg {
+    width: 37px;
+    height: 37px;
+  }
+
+  .fitness-date-card {
+    grid-template-columns: 40px auto minmax(115px, 1fr);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .fitness-overview {
+    gap: 20px;
+    padding: 20px 15px;
+    border-radius: 18px;
+  }
+
+  .fitness-rings {
+    gap: 5px;
+  }
+
+  .fitness-ring {
+    width: clamp(58px, 17vw, 78px);
+  }
+
+  .fitness-ring-label {
+    font-size: 10px;
+  }
+
+  .fitness-ring-item > strong {
+    font-size: 12px;
+  }
+
+  .fitness-ring-item > strong small,
+  .fitness-ring-goal {
+    font-size: 9px;
+  }
+
+  .fitness-metrics {
+    gap: 10px;
+  }
+
+  .fitness-field {
+    gap: 10px;
+    padding: 13px;
+    border-radius: 16px;
+  }
+
+  .fitness-field-heading {
+    gap: 7px;
+    font-size: 11px;
+  }
+
+  .fitness-metric-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .fitness-field-value strong {
+    font-size: 23px;
+  }
+
+  .fitness-card {
+    padding: 17px 14px;
+    border-radius: 18px;
+  }
+
+  .fitness-chart-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+
+  .fitness-chart {
+    height: 185px;
+    gap: 3px;
+    margin-top: 15px;
+    padding: 0;
+  }
+
+  .fitness-chart-day {
+    grid-template-rows: 15px minmax(0, 1fr) auto auto;
+    gap: 6px;
+    padding: 5px 2px;
+  }
+
+  .fitness-chart-value,
+  .fitness-chart-label {
+    font-size: 9px;
+  }
+
+  .fitness-chart-track {
+    width: min(100%, 25px);
+  }
+
+  .fitness-lower-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fitness-workout-heading {
+    align-items: start;
+  }
+
+  .fitness-log-action {
+    min-height: 33px;
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .fitness-ring {
+    width: 55px;
+  }
+
+  .fitness-ring-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .fitness-ring-item > strong small {
+    display: none;
+  }
+
+  .fitness-date-card {
+    grid-template-columns: 34px auto minmax(105px, 1fr);
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .fitness-date-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fitness-page,
+  .fitness-date-card,
+  .fitness-field,
+  .fitness-ring-progress,
+  .fitness-chart-day,
+  .fitness-chart-bar,
+  .fitness-quick-action {
+    animation: none;
+    transition: none;
+  }
+}

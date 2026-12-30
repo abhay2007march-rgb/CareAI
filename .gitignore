@@ -23,3 +23,8 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+# Locally trained Disease Prediction artifacts
+**/models/disease_prediction/
+**/data/disease_prediction/
+**/models/disease_prediction*/

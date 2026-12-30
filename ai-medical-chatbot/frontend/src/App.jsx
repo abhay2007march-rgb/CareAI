@@ -1,4 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
+import DiseasePredictionPage from "./features/disease-prediction/DiseasePredictionPage";
+import FitnessTracker from "./features/fitness-tracker/FitnessTracker";
+import Dashboard from "./features/dashboard/Dashboard";
+import Settings from "./features/settings/Settings";
 import { sound } from "./audio";
 import {
   IconCross,
@@ -20,10 +24,8 @@ import {
   IconUpload,
   IconPhone,
   IconSparkles,
-  IconHeart,
-  IconDroplet,
-  IconPill,
   IconActivity,
+  IconHeart,
   IconShield,
   IconClose
 } from "./icons";
@@ -37,37 +39,6 @@ const DEFAULT_WELCOME = {
   sources: [],
   warning: null
 };
-
-const TOPICS = [
-  {
-    icon: IconHeart,
-    color: "#FF2D55",
-    category: "Cardiovascular",
-    title: "Understanding Blood Pressure",
-    prompt: "What is blood pressure, what do systolic and diastolic numbers mean, and what are healthy ranges?"
-  },
-  {
-    icon: IconDroplet,
-    color: "#007AFF",
-    category: "Hydration",
-    title: "Hydration & Electrolytes",
-    prompt: "Explain the physiological importance of daily hydration and electrolyte balance for human energy and focus."
-  },
-  {
-    icon: IconActivity,
-    color: "#34C759",
-    category: "Microbiology",
-    title: "Virus vs. Bacteria",
-    prompt: "What is the key biological difference between a virus and a bacterium, and why do antibiotics not treat viral infections?"
-  },
-  {
-    icon: IconPill,
-    color: "#AF52DE",
-    category: "Medication",
-    title: "Safe Medication Practices",
-    prompt: "What are general safety rules for storing prescription medications and understanding prescription labels?"
-  }
-];
 
 export default function App() {
   // Theme state
@@ -83,11 +54,20 @@ export default function App() {
 
   // Layout states
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [activeView, setActiveView] = useState("dashboard");
+  const [sessionSearch, setSessionSearch] = useState("");
   const [showInfoSheet, setShowInfoSheet] = useState(false);
   const [dragOver, setDragOver] = useState(false);
 
   // Backend status
   const [backendHealth, setBackendHealth] = useState({ online: false, model: "" });
+
+  // Authentication
+  const [authUser, setAuthUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [authMode, setAuthMode] = useState("login");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState("");
 
   // Multi-session chat
   const [sessions, setSessions] = useState(() => {
@@ -141,6 +121,7 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState("");
+  const [listening, setListening] = useState(false);
   const [speakingIndex, setSpeakingIndex] = useState(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [expandedSources, setExpandedSources] = useState({});
@@ -148,12 +129,69 @@ export default function App() {
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
   const textareaRef = useRef(null);
+  const recognitionRef = useRef(null);
+
+  useEffect(() => () => recognitionRef.current?.abort(), []);
 
   // Sync theme to root class
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("careai_theme", theme);
   }, [theme]);
+
+  useEffect(() => {
+    async function checkSession() {
+      try {
+        const response = await fetch(`${API}/api/auth/me`, {
+          credentials: "include"
+        });
+        if (response.ok) {
+          setAuthUser(await response.json());
+          setActiveView("dashboard");
+        }
+      } catch (e) {}
+      setAuthLoading(false);
+    }
+    checkSession();
+  }, []);
+
+  async function handleAuthSubmit(e) {
+    e.preventDefault();
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      const response = await fetch(`${API}/api/auth/${authMode}`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: e.currentTarget.email.value,
+          password: e.currentTarget.password.value
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Authentication failed.");
+      setAuthUser({ email: data.email });
+      setActiveView("dashboard");
+    } catch (error) {
+      setAuthError(error.message || "Unable to connect to the authentication service.");
+    } finally {
+      setAuthBusy(false);
+    }
+  }
+
+  async function handleLogout() {
+    try {
+      await fetch(`${API}/api/auth/logout`, {
+        method: "POST",
+        credentials: "include"
+      });
+    } finally {
+      setAuthUser(null);
+      setAuthMode("login");
+      setAuthError("");
+    }
+  }
 
   // Persist sessions
   useEffect(() => {
@@ -213,8 +251,19 @@ export default function App() {
     setSoundEnabled(newState);
   }
 
+  function navigateTo(view) {
+    sound.playTap();
+    if (view === "about") {
+      setShowInfoSheet(true);
+    } else {
+      setActiveView(view);
+    }
+    if (window.innerWidth <= 840) setSidebarOpen(false);
+  }
+
   // Create new conversation
   function handleNewChat() {
+    setActiveView("chat");
     sound.playTap();
     const newSession = {
       id: "session-" + Date.now(),
@@ -299,6 +348,7 @@ export default function App() {
     try {
       const response = await fetch(`${API}/api/chat`, {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: question, history })
       });
@@ -358,6 +408,7 @@ export default function App() {
     try {
       const response = await fetch(`${API}/api/documents`, {
         method: "POST",
+        credentials: "include",
         body: form
       });
 
@@ -428,7 +479,11 @@ export default function App() {
   // Text to Speech
   function handleSpeech(text, idx) {
     sound.playTap();
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (typeof window === "undefined") return;
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      setNotice("Read aloud is not supported in this browser. You can still read the response.");
+      return;
+    }
 
     if (speakingIndex === idx) {
       window.speechSynthesis.cancel();
@@ -454,6 +509,59 @@ export default function App() {
 
     setSpeakingIndex(idx);
     window.speechSynthesis.speak(utterance);
+  }
+
+  function handleToggleListening() {
+    sound.playTap();
+
+    if (listening) {
+      try {
+        recognitionRef.current?.stop();
+      } catch (error) {
+        recognitionRef.current = null;
+        setListening(false);
+      }
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setNotice("Voice input is not supported in this browser. You can still type your message.");
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = navigator.language || "en-US";
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[event.resultIndex]?.[0]?.transcript?.trim();
+        if (transcript) {
+          setInput((current) => current ? `${current} ${transcript}` : transcript);
+        }
+      };
+      recognition.onerror = (event) => {
+        const errorMessages = {
+          "not-allowed": "Microphone access was blocked. Check your browser permissions, or type your message.",
+          "service-not-allowed": "Speech recognition is unavailable. You can still type your message.",
+          "audio-capture": "No microphone was found. You can still type your message.",
+          "no-speech": "No speech was detected. Try again or type your message."
+        };
+        setNotice(errorMessages[event.error] || "Voice input encountered an error. You can still type your message.");
+      };
+      recognition.onend = () => {
+        setListening(false);
+        if (recognitionRef.current === recognition) recognitionRef.current = null;
+      };
+      recognitionRef.current = recognition;
+      recognition.start();
+      setListening(true);
+    } catch (error) {
+      recognitionRef.current = null;
+      setListening(false);
+      setNotice("Unable to start the microphone. Check your browser permissions, or type your message.");
+    }
   }
 
   // Toggle sources disclosure
@@ -570,6 +678,58 @@ export default function App() {
       .replace(/`([^`]+)`/g, "<code>$1</code>");
   }
 
+  if (authLoading) {
+    return <div className="auth-screen"><div className="auth-card">Checking your CareAI session…</div></div>;
+  }
+
+  if (!authUser) {
+    return (
+      <div className="auth-screen">
+        <div className="auth-layout">
+          <section className="auth-showcase" aria-label="CareAI health companion">
+            <div className="auth-showcase-copy">
+              <span className="auth-eyebrow">CAREAI · HEALTH INTELLIGENCE</span>
+              <h2>Meet Dr. Sophia, your CareAI health companion.</h2>
+              <p>A thoughtful companion for learning about health, wellness, and your documents.</p>
+            </div>
+            <img className="auth-mascot" src="/careai-doctor.png" alt="CareAI doctor mascot" />
+          </section>
+
+          <form className="auth-card" onSubmit={handleAuthSubmit}>
+              <h1>{authMode === "login" ? "Welcome to CareAI" : "Create your account"}</h1>
+              <p>Sign in or register to continue with Dr. Sophia, your CareAI health companion.</p>
+            <label htmlFor="auth-email">Email</label>
+            <input id="auth-email" name="email" type="email" autoComplete="email" required />
+            <label htmlFor="auth-password">Password</label>
+            <input
+              id="auth-password"
+              name="password"
+              type="password"
+              autoComplete={authMode === "login" ? "current-password" : "new-password"}
+              minLength={12}
+              maxLength={128}
+              required
+            />
+            {authError && <div className="auth-error" role="alert">{authError}</div>}
+            <button className="auth-submit" type="submit" disabled={authBusy}>
+              {authBusy ? "Please wait…" : authMode === "login" ? "Sign in" : "Create account"}
+            </button>
+            <button
+              className="auth-mode-toggle"
+              type="button"
+              onClick={() => {
+                setAuthMode(authMode === "login" ? "register" : "login");
+                setAuthError("");
+              }}
+            >
+              {authMode === "login" ? "Need an account? Register" : "Already have an account? Sign in"}
+            </button>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className={`apple-workspace ${dragOver ? "is-drag-active" : ""}`}
@@ -597,12 +757,10 @@ export default function App() {
           {/* macOS Window Controls / Brand */}
           <div className="sidebar-header">
             <div className="sidebar-brand">
-              <div className="brand-symbol">
-                <IconCross size={18} />
-              </div>
+              <img className="sidebar-mascot" src="/careai-doctor.png" alt="CareAI doctor mascot" />
               <div className="brand-meta">
                 <span className="brand-title">CareAI</span>
-                <span className="brand-subtitle">Health Intelligence</span>
+                <span className="brand-subtitle">Health & wellness</span>
               </div>
             </div>
 
@@ -626,15 +784,41 @@ export default function App() {
 
           {/* Section: Chat Sessions */}
           <div className="sidebar-scrollable">
+            <nav className="sidebar-section sidebar-primary-nav" aria-label="Main navigation">
+              <div className="section-label">CAREAI</div>
+              <button type="button" className={`disease-prediction-nav ${activeView === "dashboard" ? "is-active" : ""}`} onClick={() => navigateTo("dashboard")} aria-current={activeView === "dashboard" ? "page" : undefined}>
+                <IconSparkles size={16} /><span>Dashboard</span>
+              </button>
+              <button type="button" className={`disease-prediction-nav ${activeView === "chat" ? "is-active" : ""}`} onClick={() => navigateTo("chat")} aria-current={activeView === "chat" ? "page" : undefined}>
+                <IconCross size={16} /><span>Dr. Sophia · AI Health Assistant</span>
+              </button>
+              <button type="button" className={`disease-prediction-nav ${activeView === "prediction" ? "is-active" : ""}`} onClick={() => navigateTo("prediction")} aria-current={activeView === "prediction" ? "page" : undefined}>
+                <IconActivity size={16} /><span>Disease Prediction</span>
+              </button>
+              <button type="button" className={`disease-prediction-nav ${activeView === "fitness" ? "is-active" : ""}`} onClick={() => navigateTo("fitness")} aria-current={activeView === "fitness" ? "page" : undefined}>
+                <IconHeart size={16} /><span>Fitness Tracker</span>
+              </button>
+              <button type="button" className={`disease-prediction-nav ${activeView === "knowledge" ? "is-active" : ""}`} onClick={() => navigateTo("knowledge")} aria-current={activeView === "knowledge" ? "page" : undefined}>
+                <IconDoc size={16} /><span>Medical Knowledge</span>
+              </button>
+              <button type="button" className={`disease-prediction-nav ${activeView === "settings" ? "is-active" : ""}`} onClick={() => navigateTo("settings")} aria-current={activeView === "settings" ? "page" : undefined}>
+                <IconInfo size={16} /><span>Settings</span>
+              </button>
+              <button type="button" className="disease-prediction-nav" onClick={() => navigateTo("about")}>
+                <IconShield size={16} /><span>About CareAI</span>
+              </button>
+            </nav>
+
             <div className="sidebar-section">
-              <div className="section-label">CONSULTATIONS</div>
+              <div className="section-label">CONSULTATION HISTORY</div>
               <div className="session-list">
-                {sessions.map((sess) => (
+                {sessions.filter((sess) => sess.title.toLowerCase().includes(sessionSearch.trim().toLowerCase())).map((sess) => (
                   <div
                     key={sess.id}
                     className={`session-item ${sess.id === activeSessionId ? "is-active" : ""}`}
                     onClick={() => {
                       sound.playTap();
+                      setActiveView("chat");
                       setActiveSessionId(sess.id);
                       if (window.innerWidth <= 840) setSidebarOpen(false);
                     }}
@@ -699,6 +883,13 @@ export default function App() {
 
             {/* Sidebar Footnote: Privacy & Agency */}
             <div className="sidebar-footer">
+              <div className="sidebar-wellness-card">
+                <span className="sidebar-wellness-mark"><IconHeart size={17} /></span>
+                <div>
+                  <strong>Your wellness matters.</strong>
+                  <span>CareAI is here to support your journey.</span>
+                </div>
+              </div>
               <div className="privacy-pill">
                 <IconShield size={14} />
                 <span>On-Device Privacy · Local RAG</span>
@@ -725,21 +916,35 @@ export default function App() {
               </button>
 
               <div className="nav-title-block">
-                <h1 className="nav-title">{activeSession.title}</h1>
-                <div className="nav-status-indicator">
-                  <span
-                    className={`nav-status-dot ${backendHealth.online ? "is-online" : "is-offline"}`}
-                  />
-                  <span className="nav-status-text">
-                    {backendHealth.online
-                      ? `Active · ${backendHealth.model}`
-                      : "Connecting to Backend…"}
-                  </span>
-                </div>
+                <h1 className="nav-title">
+                  {activeView === "dashboard" ? "Dashboard" : activeView === "chat" ? activeSession.title : activeView === "prediction" ? "Disease Prediction" : activeView === "fitness" ? "Fitness Tracker" : activeView === "knowledge" ? "Medical Knowledge" : "Settings"}
+                </h1>
               </div>
             </div>
 
+            <label className="nav-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+              <input
+                type="search"
+                value={sessionSearch}
+                onChange={(event) => setSessionSearch(event.target.value)}
+                placeholder="Search consultations"
+                aria-label="Search consultations"
+              />
+            </label>
+
             <div className="nav-trailing">
+              <div className="nav-status-indicator nav-status-pill">
+                <span
+                  className={`nav-status-dot ${backendHealth.online ? "is-online" : "is-offline"}`}
+                />
+                <span className="nav-status-text">
+                  {backendHealth.online
+                    ? `Active · ${backendHealth.model}`
+                    : "Connecting to Backend…"}
+                </span>
+              </div>
+
               {/* Sound toggle */}
               <button
                 className={`apple-icon-button ${!soundEnabled ? "is-muted" : ""}`}
@@ -775,9 +980,81 @@ export default function App() {
               >
                 <IconInfo size={18} />
               </button>
+
+              <div className="nav-profile" title={authUser.email}>
+                <span className="nav-profile-avatar" aria-hidden="true">{authUser.email?.charAt(0).toUpperCase()}</span>
+                <span className="nav-profile-email">{authUser.email}</span>
+              </div>
+              <button className="auth-logout-button" onClick={handleLogout}>Log out</button>
             </div>
           </header>
 
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/pdf,.pdf"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) handleFileUpload(file);
+            }}
+          />
+
+          {activeView === "dashboard" ? (
+            <Dashboard
+              user={authUser}
+              sessions={sessions}
+              indexedFiles={indexedFiles}
+              onNavigate={navigateTo}
+              onOpenAbout={() => navigateTo("about")}
+            />
+          ) : activeView === "settings" ? (
+            <Settings
+              email={authUser.email}
+              theme={theme}
+              onThemeChange={setTheme}
+              soundEnabled={soundEnabled}
+              onToggleSound={handleToggleSound}
+              onOpenPrivacy={() => setShowInfoSheet(true)}
+            />
+          ) : activeView === "knowledge" ? (
+            <main className="knowledge-page">
+              <header className="knowledge-page-heading">
+                <span className="knowledge-page-eyebrow">YOUR LOCAL DOCUMENT LIBRARY</span>
+                <h2>Medical Knowledge</h2>
+                <p>Add medical research or public health PDFs to make them available to CareAI’s existing document retrieval.</p>
+              </header>
+              {notice && <div className="knowledge-notice" role="status">{notice}</div>}
+              <section className="knowledge-library-card">
+                <div className="knowledge-library-heading">
+                  <div className="knowledge-library-icon"><IconDoc size={21} /></div>
+                  <div><h3>Indexed documents</h3><p>{indexedFiles.length} {indexedFiles.length === 1 ? "document" : "documents"} in your local list</p></div>
+                </div>
+                <p className="knowledge-library-description">PDFs added here use the existing CareAI document upload and retrieval flow.</p>
+                <button className="knowledge-upload-button" type="button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+                  <IconPlus size={16} /> {uploading ? "Indexing PDF…" : "Add PDF document"}
+                </button>
+                {indexedFiles.length ? (
+                  <ul className="knowledge-document-list">
+                    {indexedFiles.map((file, index) => (
+                      <li key={`${file.name}-${index}`}>
+                        <IconDoc size={16} />
+                        <span><strong>{file.name}</strong><small>{file.chunks} indexed passages · added {file.time}</small></span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="knowledge-empty-state">No indexed documents are listed in this browser yet.</p>
+                )}
+              </section>
+              <p className="knowledge-local-note">The document list is stored in this browser. Uploaded PDFs are handled by the configured local CareAI server.</p>
+            </main>
+          ) : activeView === "fitness" ? (
+            <FitnessTracker />
+          ) : activeView === "prediction" ? (
+            <DiseasePredictionPage />
+          ) : (
+            <>
           {/* Medical Responsibility Banner */}
           <div className="apple-safety-strip">
             <div className="safety-strip-content">
@@ -794,53 +1071,23 @@ export default function App() {
 
           {/* Chat Stream Area */}
           <div className="apple-scroll-container">
-            <div className="apple-stream">
-              {/* Welcome Discovery Cards (shown when single message) */}
+            <div className={`apple-stream ${messages.length <= 1 ? "is-welcome" : ""}`}>
+              {/* Minimal welcome state for a fresh conversation */}
               {messages.length <= 1 && (
                 <div className="discovery-hero">
-                  <div className="discovery-icon-container">
-                    <IconCross size={34} />
-                  </div>
-                  <h2 className="discovery-heading">CareAI Health Companion</h2>
-                  <p className="discovery-subhead">
-                    Clear, calm, evidence-informed health education. Explore everyday wellness topics or upload
-                    clinical research PDFs for contextual synthesis.
-                  </p>
-
-                  <div className="discovery-grid">
-                    {TOPICS.map((topic, i) => {
-                      const IconComponent = topic.icon;
-                      return (
-                        <button
-                          key={i}
-                          className="discovery-card"
-                          onClick={() => {
-                            sound.playTap();
-                            sendMessage(topic.prompt);
-                          }}
-                          disabled={busy}
-                        >
-                          <div className="card-top">
-                            <span
-                              className="card-category-pill"
-                              style={{ color: topic.color, backgroundColor: `${topic.color}18` }}
-                            >
-                              <IconComponent size={13} />
-                              {topic.category}
-                            </span>
-                            <span className="card-arrow">↗</span>
-                          </div>
-                          <strong className="card-title">{topic.title}</strong>
-                          <p className="card-prompt">{topic.prompt}</p>
-                        </button>
-                      );
-                    })}
+                  <div className="discovery-layout">
+                    <img className="discovery-mascot" src="/careai-doctor.png" alt="CareAI doctor mascot" />
+                    <div className="discovery-content">
+                      <h2 className="discovery-heading">Hi! I'm Dr. Sophia, your CareAI health assistant. How can I help you today?</h2>
+                    </div>
                   </div>
                 </div>
               )}
 
               {/* Messages Thread */}
               {messages.map((msg, index) => {
+                if (msg.role === "assistant" && msg.content === DEFAULT_WELCOME.content) return null;
+
                 const isAssistant = msg.role === "assistant";
                 const isWarning = Boolean(msg.warning);
 
@@ -993,18 +1240,6 @@ export default function App() {
             )}
 
             <div className="composer-island">
-              {/* Hidden File Input */}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="application/pdf,.pdf"
-                hidden
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) handleFileUpload(file);
-                }}
-              />
-
               {/* PDF Attachment Action */}
               <button
                 type="button"
@@ -1040,6 +1275,21 @@ export default function App() {
                 />
 
                 <button
+                  type="button"
+                  className={`composer-mic-btn ${listening ? "is-listening" : ""}`}
+                  onClick={handleToggleListening}
+                  disabled={busy}
+                  title={listening ? "Stop voice input" : "Start voice input"}
+                  aria-label={listening ? "Stop voice input" : "Start voice input"}
+                  aria-pressed={listening}
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="12" rx="3" />
+                    <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8" />
+                  </svg>
+                </button>
+
+                <button
                   type="submit"
                   className="composer-send-btn"
                   disabled={busy || !input.trim()}
@@ -1055,6 +1305,8 @@ export default function App() {
               CareAI provides educational information, not personal medical diagnoses.
             </div>
           </footer>
+            </>
+          )}
         </section>
       </div>
 
@@ -1079,7 +1331,7 @@ export default function App() {
               <div className="sheet-icon-wrap">
                 <IconShield size={24} />
               </div>
-              <h3>CareAI Safety & Principles</h3>
+              <h3>About Dr. Sophia & CareAI</h3>
               <button
                 className="sheet-close-btn"
                 onClick={() => {
@@ -1096,7 +1348,7 @@ export default function App() {
               <div className="sheet-principle">
                 <strong>1. Educational Objective</strong>
                 <p>
-                  CareAI is trained exclusively as an educational assistant. It provides health context, physiology
+                  Dr. Sophia is the CareAI doctor mascot. CareAI is trained exclusively as an educational assistant. It provides health context, physiology
                   explanations, and literature synthesis. It never issues formal diagnoses, prescriptions, or clinical
                   treatment orders.
                 </p>
