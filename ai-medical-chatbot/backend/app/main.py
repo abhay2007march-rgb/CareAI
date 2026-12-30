@@ -1,3 +1,4 @@
+
 from pathlib import Path
 from uuid import uuid4
 import logging
@@ -62,8 +63,11 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         FRONTEND_ORIGIN,
+        "https://care-ai-pied.vercel.app",
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "http://172.24.132.221:5175",
+        "http://172.24.132.221:5176",
     ],
     allow_credentials=True,
     allow_methods=["GET", "POST"],
